@@ -1,0 +1,1860 @@
+{
+ "design": "Overbought exit short: MACD falling + RSI leaves 70 + Stochastic leaves 80, together.\n\nThe rule as stated: MACD slope is down, RSI has stayed at or above 70 and now drops\nbelow 70 while falling, Stochastic has stayed at or above 80 and now drops below 80\nwhile falling, all at the same time. The long side is the mirror (30 / 20, rising)\nand was not stated by the user; it is reported as a mirror, not as their rule.\nEverything below was fixed before the first run. Only event counts (not returns)\nwere looked at before fixing it, to make sure each test has enough events.\n\nData       as src/indicator_alignment_study.py: 11 Binance USD-M perpetuals, 4h and\n           daily (six 4h bars per UTC day), 2021-01-01 .. 2026-11-22, observed funding.\nIndicators TradingView defaults: MACD(12,26,9), RSI(14) Wilder, Stochastic %K(14,1).\nSignal at the close of bar t (short; long mirrors every inequality and threshold):\n           MACD[t] < MACD[t-1]\n           RSI >= 70 for at least N bars up to t-1 and RSI[t] < 70  (so RSI is falling)\n           %K  >= 80 for at least N bars up to t-1 and %K[t] < 80   (so %K is falling)\n           \"together\": the later of the two crosses is at t and the other is within the\n           last W bars, with RSI < 70, %K < 80 and both still falling at t.\n           Primary: N = 2 (\"stayed\" = at least two bars), W = 1 (same bar).\n           Sensitivity (descriptive only, not part of the verdict): N in 1,2,3 x W in 1,3.\nExit       E1 (primary): enter at the next open, exit at the open after the first close\n           where the MACD slope turns against the position. Each event is its own trade\n           (overlap allowed) for trade statistics; the portfolio skips a symbol's new\n           signals while that symbol is already in a trade.\n           Fixed horizons 1/3/6/12/24 bars are reported as an exit-free event study.\nCosts      per side gross 0 / lighter 2 bp / binance 7 bp; funding charged/received.\nNull       2000 circular shifts of each symbol's event series by the same offset\n           (>= 30 days), which keeps the market-wide clustering of events.\n           E1: each shifted event moves forward to the next bar where the MACD slope\n           already points the trade's way, so the null is \"random times with MACD\n           falling\" and the test asks what RSI/Stochastic add on top of MACD.\n           Horizons: plain shift (random times).\n           p = (1 + #{null mean >= actual mean}) / 2001.\nVerdict    per timeframe and side (4 primary tests, alpha = 0.05/4): with binance costs,\n           mean net return per E1 trade > 0, E1 p < alpha, and mean > 0 in both\n           2021-2023 and 2024-2026-11.\n\n    python src/overbought_cross_study.py\n",
+ "seed": 20261203,
+ "n_shift": 2000,
+ "alpha": 0.0125,
+ "timeframes": {
+  "4h": {
+   "first_bar": "2021-01-01 00:00:00+00:00",
+   "last_bar": "2026-11-21 20:00:00+00:00",
+   "sides": {
+    "short": {
+     "grid": {
+      "N1_W1": {
+       "gross": {
+        "trades": 673,
+        "distinct_days": 373,
+        "mean_net_pct": -0.764606557761376,
+        "median_net_pct": -1.5334280552452368,
+        "mean_gross_pct": -0.8218718741411659,
+        "win_rate_pct": 27.340267459138186,
+        "profit_factor": 0.6316932670347546,
+        "avg_bars": 7.628528974739971,
+        "mean_funding_pct": 0.057265316379789835,
+        "mean_net_2021_2023_pct": -1.2227253788475136,
+        "trades_2021_2023": 357,
+        "mean_net_2024_2026_pct": -0.24704826938241653,
+        "trades_2024_2026": 316
+       },
+       "lighter": {
+        "trades": 673,
+        "distinct_days": 373,
+        "mean_net_pct": -0.8047709321362043,
+        "median_net_pct": -1.573741105077463,
+        "mean_gross_pct": -0.8218718741411659,
+        "win_rate_pct": 27.191679049034175,
+        "profit_factor": 0.6177825032962493,
+        "avg_bars": 7.628528974739971,
+        "mean_funding_pct": 0.057265316379789835,
+        "mean_net_2021_2023_pct": -1.262986788599005,
+        "trades_2021_2023": 357,
+        "mean_net_2024_2026_pct": -0.2871030183475335,
+        "trades_2024_2026": 316
+       },
+       "binance": {
+        "trades": 673,
+        "distinct_days": 373,
+        "mean_net_pct": -0.9051818680732749,
+        "median_net_pct": -1.6745237296580284,
+        "mean_gross_pct": -0.8218718741411659,
+        "win_rate_pct": 26.448736998514118,
+        "profit_factor": 0.5847298136916329,
+        "avg_bars": 7.628528974739971,
+        "mean_funding_pct": 0.057265316379789835,
+        "mean_net_2021_2023_pct": -1.3636403129777335,
+        "trades_2021_2023": 357,
+        "mean_net_2024_2026_pct": -0.3872398907603259,
+        "trades_2024_2026": 316
+       },
+       "e1_null": {
+        "p_value": 0.9985007496251874,
+        "null_median_mean_net_pct": -0.2849947415413514,
+        "null_p95_mean_net_pct": 0.10524256282453022
+       },
+       "verdict": {
+        "net_positive": false,
+        "significant": false,
+        "both_halves_positive": false,
+        "works": false
+       }
+      },
+      "N1_W3": {
+       "gross": {
+        "trades": 1101,
+        "distinct_days": 500,
+        "mean_net_pct": -0.7139320481349419,
+        "median_net_pct": -1.5218918286115768,
+        "mean_gross_pct": -0.7680331342689078,
+        "win_rate_pct": 27.338782924613987,
+        "profit_factor": 0.6585601307706107,
+        "avg_bars": 7.881017257039056,
+        "mean_funding_pct": 0.05410108613396589,
+        "mean_net_2021_2023_pct": -1.175559792275536,
+        "trades_2021_2023": 579,
+        "mean_net_2024_2026_pct": -0.20189667676060427,
+        "trades_2024_2026": 522
+       },
+       "lighter": {
+        "trades": 1101,
+        "distinct_days": 500,
+        "mean_net_pct": -0.7540856547617957,
+        "median_net_pct": -1.562196206977299,
+        "mean_gross_pct": -0.7680331342689078,
+        "win_rate_pct": 27.247956403269757,
+        "profit_factor": 0.6443762603413153,
+        "avg_bars": 7.881017257039056,
+        "mean_funding_pct": 0.05410108613396589,
+        "mean_net_2021_2023_pct": -1.2158099425733326,
+        "trades_2021_2023": 579,
+        "mean_net_2024_2026_pct": -0.24194319759152763,
+        "trades_2024_2026": 522
+       },
+       "binance": {
+        "trades": 1101,
+        "distinct_days": 500,
+        "mean_net_pct": -0.85446967132893,
+        "median_net_pct": -1.662957152891605,
+        "mean_gross_pct": -0.7680331342689078,
+        "win_rate_pct": 26.430517711171664,
+        "profit_factor": 0.6106667099474532,
+        "avg_bars": 7.881017257039056,
+        "mean_funding_pct": 0.05410108613396589,
+        "mean_net_2021_2023_pct": -1.3164353183178232,
+        "trades_2021_2023": 579,
+        "mean_net_2024_2026_pct": -0.34205949966883586,
+        "trades_2024_2026": 522
+       },
+       "e1_null": {
+        "p_value": 0.9980009995002499,
+        "null_median_mean_net_pct": -0.2842256414592363,
+        "null_p95_mean_net_pct": 0.061701856752269885
+       },
+       "verdict": {
+        "net_positive": false,
+        "significant": false,
+        "both_halves_positive": false,
+        "works": false
+       }
+      },
+      "N2_W1": {
+       "gross": {
+        "trades": 411,
+        "distinct_days": 264,
+        "mean_net_pct": -1.186992250175907,
+        "median_net_pct": -1.7361948396431126,
+        "mean_gross_pct": -1.2418440366665597,
+        "win_rate_pct": 23.844282238442823,
+        "profit_factor": 0.4751486839203057,
+        "avg_bars": 7.257907542579075,
+        "mean_funding_pct": 0.05485178649065266,
+        "mean_net_2021_2023_pct": -1.7332431754914563,
+        "trades_2021_2023": 199,
+        "mean_net_2024_2026_pct": -0.6742378438655564,
+        "trades_2024_2026": 212
+       },
+       "lighter": {
+        "trades": 411,
+        "distinct_days": 264,
+        "mean_net_pct": -1.22724061898324,
+        "median_net_pct": -1.7765420786110413,
+        "mean_gross_pct": -1.2418440366665597,
+        "win_rate_pct": 23.600973236009732,
+        "profit_factor": 0.4646871058556156,
+        "avg_bars": 7.257907542579075,
+        "mean_funding_pct": 0.05485178649065266,
+        "mean_net_2021_2023_pct": -1.7736071765173742,
+        "trades_2021_2023": 199,
+        "mean_net_2024_2026_pct": -0.7143776711092181,
+        "trades_2024_2026": 212
+       },
+       "binance": {
+        "trades": 411,
+        "distinct_days": 264,
+        "mean_net_pct": -1.3278615410015733,
+        "median_net_pct": -1.8774101760308626,
+        "mean_gross_pct": -1.2418440366665597,
+        "win_rate_pct": 23.114355231143552,
+        "profit_factor": 0.4398013384924734,
+        "avg_bars": 7.257907542579075,
+        "mean_funding_pct": 0.05485178649065266,
+        "mean_net_2021_2023_pct": -1.8745171790821695,
+        "trades_2021_2023": 199,
+        "mean_net_2024_2026_pct": -0.8147272392183725,
+        "trades_2024_2026": 212
+       },
+       "e1_null": {
+        "p_value": 1.0,
+        "null_median_mean_net_pct": -0.2936117159428008,
+        "null_p95_mean_net_pct": 0.1700034500316964
+       },
+       "verdict": {
+        "net_positive": false,
+        "significant": false,
+        "both_halves_positive": false,
+        "works": false
+       },
+       "post_hoc": {
+        "median_net_pct": -1.8774101760308626,
+        "median_p_value": 1.0,
+        "trimmed_1pct_mean_net_pct": -1.4022610923254484,
+        "trimmed_p_value": 1.0,
+        "mean_without_best_trade_pct": -1.3928086862845763,
+        "best_trade_pct": 25.300468025029577,
+        "mean_without_best_1_days_pct": -1.3928086862845763,
+        "mean_without_best_3_days_pct": -1.4962658466805767,
+        "mean_without_best_5_days_pct": -1.5813651393585915,
+        "by_year": {
+         "2021": {
+          "trades": 95,
+          "mean_net_pct": -1.7711176107744881
+         },
+         "2022": {
+          "trades": 45,
+          "mean_net_pct": -1.5787927645189201
+         },
+         "2023": {
+          "trades": 59,
+          "mean_net_pct": -2.2665605289902375
+         },
+         "2024": {
+          "trades": 89,
+          "mean_net_pct": -1.0162431093072555
+         },
+         "2025": {
+          "trades": 70,
+          "mean_net_pct": -1.0239268304853084
+         },
+         "2026": {
+          "trades": 53,
+          "mean_net_pct": -0.20003131796184223
+         }
+        }
+       },
+       "event_study": {
+        "pre_5_bars_signed_pct": -0.8462768917824538,
+        "h1": {
+         "signed_pct": -0.13990921708835247,
+         "win_rate_pct": 45.742092457420924,
+         "unconditional_signed_pct": -0.027684410938840606,
+         "p_value": 0.8525737131434283
+        },
+        "h3": {
+         "signed_pct": -0.3656226203851707,
+         "win_rate_pct": 45.25547445255474,
+         "unconditional_signed_pct": -0.08364826563289546,
+         "p_value": 0.9145427286356822
+        },
+        "h6": {
+         "signed_pct": -1.1335171369595343,
+         "win_rate_pct": 45.01216545012166,
+         "unconditional_signed_pct": -0.17385149628025454,
+         "p_value": 0.9930034982508745
+        },
+        "h12": {
+         "signed_pct": -2.222381642200698,
+         "win_rate_pct": 43.552311435523116,
+         "unconditional_signed_pct": -0.3370965635708054,
+         "p_value": 0.9960019990004998
+        },
+        "h24": {
+         "signed_pct": -2.8025705083033614,
+         "win_rate_pct": 47.201946472019465,
+         "unconditional_signed_pct": -0.6744480661075951,
+         "p_value": 0.993503248375812
+        }
+       },
+       "portfolio": {
+        "gross": {
+         "total_return_pct": -38.362612065040445,
+         "cagr_pct": -7.888351887756917,
+         "mdd_pct": -39.547104057260576,
+         "sharpe": -1.3842724621766467,
+         "time_in_market_pct": 2.092754603214854
+        },
+        "lighter": {
+         "total_return_pct": -39.27518591028309,
+         "cagr_pct": -8.12136119277298,
+         "mdd_pct": -40.34576789091236,
+         "sharpe": -1.4273613135105854,
+         "time_in_market_pct": 2.381556147246524
+        },
+        "binance": {
+         "total_return_pct": -41.49805973632148,
+         "cagr_pct": -8.701339078344239,
+         "mdd_pct": -42.296670137833395,
+         "sharpe": -1.5348200097955491,
+         "time_in_market_pct": 2.381556147246524
+        }
+       },
+       "macd_turn_only_binance": {
+        "trades": 14250,
+        "distinct_days": 1972,
+        "mean_net_pct": -0.17619309997983557,
+        "median_net_pct": -0.8024112191428842,
+        "mean_gross_pct": -0.05132877093069677,
+        "win_rate_pct": 28.021052631578947,
+        "profit_factor": 0.8626462222093912,
+        "avg_bars": 4.882456140350877,
+        "mean_funding_pct": 0.015171601090512715,
+        "mean_net_2021_2023_pct": -0.25034192636452873,
+        "trades_2021_2023": 7304,
+        "mean_net_2024_2026_pct": -0.09822260935014962,
+        "trades_2024_2026": 6946
+       }
+      },
+      "N2_W3": {
+       "gross": {
+        "trades": 661,
+        "distinct_days": 368,
+        "mean_net_pct": -1.006513892662593,
+        "median_net_pct": -1.6776670222707017,
+        "mean_gross_pct": -1.0558723950777988,
+        "win_rate_pct": 23.751891074130103,
+        "profit_factor": 0.5508854362295923,
+        "avg_bars": 7.709531013615734,
+        "mean_funding_pct": 0.04935850241520599,
+        "mean_net_2021_2023_pct": -1.553713449553204,
+        "trades_2021_2023": 321,
+        "mean_net_2024_2026_pct": -0.48989313453939853,
+        "trades_2024_2026": 340
+       },
+       "lighter": {
+        "trades": 661,
+        "distinct_days": 368,
+        "mean_net_pct": -1.0467250671416086,
+        "median_net_pct": -1.7180034184706705,
+        "mean_gross_pct": -1.0558723950777988,
+        "win_rate_pct": 23.600605143721634,
+        "profit_factor": 0.5393144976020903,
+        "avg_bars": 7.709531013615734,
+        "mean_funding_pct": 0.04935850241520599,
+        "mean_net_2021_2023_pct": -1.5940384633426108,
+        "trades_2021_2023": 321,
+        "mean_net_2024_2026_pct": -0.5299968313165444,
+        "trades_2024_2026": 340
+       },
+       "binance": {
+        "trades": 661,
+        "distinct_days": 368,
+        "mean_net_pct": -1.1472530033391473,
+        "median_net_pct": -1.8188444089705924,
+        "mean_gross_pct": -1.0558723950777988,
+        "win_rate_pct": 23.14674735249622,
+        "profit_factor": 0.511777640572002,
+        "avg_bars": 7.709531013615734,
+        "mean_funding_pct": 0.04935850241520599,
+        "mean_net_2021_2023_pct": -1.6948509978161295,
+        "trades_2021_2023": 321,
+        "mean_net_2024_2026_pct": -0.6302560732594085,
+        "trades_2024_2026": 340
+       },
+       "e1_null": {
+        "p_value": 1.0,
+        "null_median_mean_net_pct": -0.2887986000089784,
+        "null_p95_mean_net_pct": 0.10323763757314865
+       },
+       "verdict": {
+        "net_positive": false,
+        "significant": false,
+        "both_halves_positive": false,
+        "works": false
+       }
+      },
+      "N3_W1": {
+       "gross": {
+        "trades": 292,
+        "distinct_days": 201,
+        "mean_net_pct": -1.3143874471769301,
+        "median_net_pct": -1.7954543981468527,
+        "mean_gross_pct": -1.3672195122246589,
+        "win_rate_pct": 21.232876712328768,
+        "profit_factor": 0.43343841343235834,
+        "avg_bars": 7.445205479452055,
+        "mean_funding_pct": 0.052832065047728756,
+        "mean_net_2021_2023_pct": -2.003535210071506,
+        "trades_2021_2023": 147,
+        "mean_net_2024_2026_pct": -0.6157341978976016,
+        "trades_2024_2026": 145
+       },
+       "lighter": {
+        "trades": 292,
+        "distinct_days": 201,
+        "mean_net_pct": -1.3546608910793747,
+        "median_net_pct": -1.8358607550822026,
+        "mean_gross_pct": -1.3672195122246589,
+        "win_rate_pct": 20.89041095890411,
+        "profit_factor": 0.4240414729054171,
+        "avg_bars": 7.445205479452055,
+        "mean_funding_pct": 0.052832065047728756,
+        "mean_net_2021_2023_pct": -2.0439512704549294,
+        "trades_2021_2023": 147,
+        "mean_net_2024_2026_pct": -0.6558630581951923,
+        "trades_2024_2026": 145
+       },
+       "binance": {
+        "trades": 292,
+        "distinct_days": 201,
+        "mean_net_pct": -1.4553445008354875,
+        "median_net_pct": -1.9368766474205774,
+        "mean_gross_pct": -1.3672195122246589,
+        "win_rate_pct": 20.54794520547945,
+        "profit_factor": 0.40171482263262387,
+        "avg_bars": 7.445205479452055,
+        "mean_funding_pct": 0.052832065047728756,
+        "mean_net_2021_2023_pct": -2.1449914214134878,
+        "trades_2021_2023": 147,
+        "mean_net_2024_2026_pct": -0.7561852089391696,
+        "trades_2024_2026": 145
+       },
+       "e1_null": {
+        "p_value": 1.0,
+        "null_median_mean_net_pct": -0.2947832060294452,
+        "null_p95_mean_net_pct": 0.20942406717240503
+       },
+       "verdict": {
+        "net_positive": false,
+        "significant": false,
+        "both_halves_positive": false,
+        "works": false
+       }
+      },
+      "N3_W3": {
+       "gross": {
+        "trades": 480,
+        "distinct_days": 292,
+        "mean_net_pct": -1.1293277641604806,
+        "median_net_pct": -1.7846459454573298,
+        "mean_gross_pct": -1.1765012916317148,
+        "win_rate_pct": 21.666666666666668,
+        "profit_factor": 0.5190297033586122,
+        "avg_bars": 7.997916666666667,
+        "mean_funding_pct": 0.047173527471234177,
+        "mean_net_2021_2023_pct": -1.7339826612989127,
+        "trades_2021_2023": 243,
+        "mean_net_2024_2026_pct": -0.5093651481071511,
+        "trades_2024_2026": 237
+       },
+       "lighter": {
+        "trades": 480,
+        "distinct_days": 292,
+        "mean_net_pct": -1.1695630644188069,
+        "median_net_pct": -1.8250118729213047,
+        "mean_gross_pct": -1.1765012916317148,
+        "win_rate_pct": 21.458333333333332,
+        "profit_factor": 0.5085638177130872,
+        "avg_bars": 7.997916666666667,
+        "mean_funding_pct": 0.047173527471234177,
+        "mean_net_2021_2023_pct": -1.7743417387807265,
+        "trades_2021_2023": 243,
+        "mean_net_2024_2026_pct": -0.5494735375413956,
+        "trades_2024_2026": 237
+       },
+       "binance": {
+        "trades": 480,
+        "distinct_days": 292,
+        "mean_net_pct": -1.2701513150646226,
+        "median_net_pct": -1.9259266915812423,
+        "mean_gross_pct": -1.1765012916317148,
+        "win_rate_pct": 21.25,
+        "profit_factor": 0.48362791874887356,
+        "avg_bars": 7.997916666666667,
+        "mean_funding_pct": 0.047173527471234177,
+        "mean_net_2021_2023_pct": -1.8752394324852608,
+        "trades_2021_2023": 243,
+        "mean_net_2024_2026_pct": -0.6497445111270067,
+        "trades_2024_2026": 237
+       },
+       "e1_null": {
+        "p_value": 1.0,
+        "null_median_mean_net_pct": -0.286987485486481,
+        "null_p95_mean_net_pct": 0.14301780699739935
+       },
+       "verdict": {
+        "net_positive": false,
+        "significant": false,
+        "both_halves_positive": false,
+        "works": false
+       }
+      }
+     }
+    },
+    "long": {
+     "grid": {
+      "N1_W1": {
+       "gross": {
+        "trades": 450,
+        "distinct_days": 206,
+        "mean_net_pct": 1.4344798543391981,
+        "median_net_pct": -1.2330169947193443,
+        "mean_gross_pct": 1.4292582602707,
+        "win_rate_pct": 34.22222222222222,
+        "profit_factor": 1.7859762684309892,
+        "avg_bars": 8.744444444444444,
+        "mean_funding_pct": 0.005221594068498025,
+        "mean_net_2021_2023_pct": 2.5920897030014056,
+        "trades_2021_2023": 234,
+        "mean_net_2024_2026_pct": 0.18040251828847378,
+        "trades_2024_2026": 216
+       },
+       "lighter": {
+        "trades": 450,
+        "distinct_days": 206,
+        "mean_net_pct": 1.3941940026871438,
+        "median_net_pct": -1.2727710534081922,
+        "mean_gross_pct": 1.4292582602707,
+        "win_rate_pct": 33.77777777777778,
+        "profit_factor": 1.7531781904200543,
+        "avg_bars": 8.744444444444444,
+        "mean_funding_pct": 0.005221594068498025,
+        "mean_net_2021_2023_pct": 2.5515753129102956,
+        "trades_2021_2023": 234,
+        "mean_net_2024_2026_pct": 0.14036424994539592,
+        "trades_2024_2026": 216
+       },
+       "binance": {
+        "trades": 450,
+        "distinct_days": 206,
+        "mean_net_pct": 1.2934793735570085,
+        "median_net_pct": -1.3721562001303116,
+        "mean_gross_pct": 1.4292582602707,
+        "win_rate_pct": 33.33333333333333,
+        "profit_factor": 1.6749397274005688,
+        "avg_bars": 8.744444444444444,
+        "mean_funding_pct": 0.005221594068498025,
+        "mean_net_2021_2023_pct": 2.450289337682523,
+        "trades_2021_2023": 234,
+        "mean_net_2024_2026_pct": 0.04026857908770124,
+        "trades_2024_2026": 216
+       },
+       "e1_null": {
+        "p_value": 0.012993503248375811,
+        "null_median_mean_net_pct": -0.13488666523320847,
+        "null_p95_mean_net_pct": 0.6863197380570657
+       },
+       "verdict": {
+        "net_positive": true,
+        "significant": false,
+        "both_halves_positive": true,
+        "works": false
+       }
+      },
+      "N1_W3": {
+       "gross": {
+        "trades": 779,
+        "distinct_days": 276,
+        "mean_net_pct": 0.6976691491881457,
+        "median_net_pct": -1.270083187586883,
+        "mean_gross_pct": 0.6952916581720995,
+        "win_rate_pct": 33.761232349165596,
+        "profit_factor": 1.3813983168453299,
+        "avg_bars": 8.740693196405648,
+        "mean_funding_pct": 0.0023774910160462752,
+        "mean_net_2021_2023_pct": 1.0990343537235108,
+        "trades_2021_2023": 397,
+        "mean_net_2024_2026_pct": 0.2805435308621251,
+        "trades_2024_2026": 382
+       },
+       "lighter": {
+        "trades": 779,
+        "distinct_days": 276,
+        "mean_net_pct": 0.6575300908565113,
+        "median_net_pct": -1.3098311583479036,
+        "mean_gross_pct": 0.6952916581720995,
+        "win_rate_pct": 33.24775353016688,
+        "profit_factor": 1.3543716432779949,
+        "avg_bars": 8.740693196405648,
+        "mean_funding_pct": 0.0023774910160462752,
+        "mean_net_2021_2023_pct": 1.0588166561825259,
+        "trades_2021_2023": 397,
+        "mean_net_2024_2026_pct": 0.24048619966690993,
+        "trades_2024_2026": 382
+       },
+       "binance": {
+        "trades": 779,
+        "distinct_days": 276,
+        "mean_net_pct": 0.5571824450274253,
+        "median_net_pct": -1.4092010852504553,
+        "mean_gross_pct": 0.6952916581720995,
+        "win_rate_pct": 32.60590500641848,
+        "profit_factor": 1.2899609161408272,
+        "avg_bars": 8.740693196405648,
+        "mean_funding_pct": 0.0023774910160462752,
+        "mean_net_2021_2023_pct": 0.9582724123300632,
+        "trades_2021_2023": 397,
+        "mean_net_2024_2026_pct": 0.14034287167887183,
+        "trades_2024_2026": 382
+       },
+       "e1_null": {
+        "p_value": 0.037481259370314844,
+        "null_median_mean_net_pct": -0.11688632518683367,
+        "null_p95_mean_net_pct": 0.46533741161203623
+       },
+       "verdict": {
+        "net_positive": true,
+        "significant": false,
+        "both_halves_positive": true,
+        "works": false
+       }
+      },
+      "N2_W1": {
+       "gross": {
+        "trades": 241,
+        "distinct_days": 126,
+        "mean_net_pct": 3.269000253266091,
+        "median_net_pct": -0.9963815616970018,
+        "mean_gross_pct": 3.2558782131252335,
+        "win_rate_pct": 40.24896265560166,
+        "profit_factor": 3.045067638845237,
+        "avg_bars": 9.780082987551868,
+        "mean_funding_pct": 0.013122040140857955,
+        "mean_net_2021_2023_pct": 5.169011681877937,
+        "trades_2021_2023": 130,
+        "mean_net_2024_2026_pct": 1.0437616431801466,
+        "trades_2024_2026": 111
+       },
+       "lighter": {
+        "trades": 241,
+        "distinct_days": 126,
+        "mean_net_pct": 3.2283490776234665,
+        "median_net_pct": -1.0361822853846623,
+        "mean_gross_pct": 3.2558782131252335,
+        "win_rate_pct": 39.41908713692946,
+        "profit_factor": 2.9901801759299285,
+        "avg_bars": 9.780082987551868,
+        "mean_funding_pct": 0.013122040140857955,
+        "mean_net_2021_2023_pct": 5.127984954210447,
+        "trades_2021_2023": 130,
+        "mean_net_2024_2026_pct": 1.0035503032423172,
+        "trades_2024_2026": 111
+       },
+       "binance": {
+        "trades": 241,
+        "distinct_days": 126,
+        "mean_net_pct": 3.126721138516903,
+        "median_net_pct": -1.1356840946038138,
+        "mean_gross_pct": 3.2558782131252335,
+        "win_rate_pct": 39.41908713692946,
+        "profit_factor": 2.8590182456020563,
+        "avg_bars": 9.780082987551868,
+        "mean_funding_pct": 0.013122040140857955,
+        "mean_net_2021_2023_pct": 5.025418135041725,
+        "trades_2021_2023": 130,
+        "mean_net_2024_2026_pct": 0.9030219533977445,
+        "trades_2024_2026": 111
+       },
+       "e1_null": {
+        "p_value": 0.0024987506246876563,
+        "null_median_mean_net_pct": -0.14395409887345528,
+        "null_p95_mean_net_pct": 0.6826041013176246
+       },
+       "verdict": {
+        "net_positive": true,
+        "significant": true,
+        "both_halves_positive": true,
+        "works": true
+       },
+       "post_hoc": {
+        "median_net_pct": -1.1356840946038138,
+        "median_p_value": 0.9155422288855573,
+        "trimmed_1pct_mean_net_pct": 0.7686006018671241,
+        "trimmed_p_value": 0.001999000499750125,
+        "mean_without_best_trade_pct": 1.108608606137345,
+        "best_trade_pct": 487.47372890961094,
+        "mean_without_best_1_days_pct": 1.1105671759134903,
+        "mean_without_best_3_days_pct": 0.13714402768598613,
+        "mean_without_best_5_days_pct": -0.44286611016969274,
+        "by_year": {
+         "2021": {
+          "trades": 30,
+          "mean_net_pct": 21.769552529686706
+         },
+         "2022": {
+          "trades": 74,
+          "mean_net_pct": -0.6353058999588532
+         },
+         "2023": {
+          "trades": 26,
+          "mean_net_pct": 1.81655454852992
+         },
+         "2024": {
+          "trades": 24,
+          "mean_net_pct": 2.2927562395240546
+         },
+         "2025": {
+          "trades": 57,
+          "mean_net_pct": 1.5849023174895596
+         },
+         "2026": {
+          "trades": 30,
+          "mean_net_pct": -1.5043381672777525
+         }
+        }
+       },
+       "event_study": {
+        "pre_5_bars_signed_pct": -1.581929070786025,
+        "h1": {
+         "signed_pct": 0.40341641584177657,
+         "win_rate_pct": 60.16597510373444,
+         "unconditional_signed_pct": 0.027684410938840606,
+         "p_value": 0.02048975512243878
+        },
+        "h3": {
+         "signed_pct": 1.1290698284058938,
+         "win_rate_pct": 57.676348547717836,
+         "unconditional_signed_pct": 0.08364826563289546,
+         "p_value": 0.00399800099950025
+        },
+        "h6": {
+         "signed_pct": 5.017636756620277,
+         "win_rate_pct": 56.016597510373444,
+         "unconditional_signed_pct": 0.17385149628025454,
+         "p_value": 0.0009995002498750624
+        },
+        "h12": {
+         "signed_pct": 2.7165190536088786,
+         "win_rate_pct": 58.921161825726145,
+         "unconditional_signed_pct": 0.3370965635708054,
+         "p_value": 0.00399800099950025
+        },
+        "h24": {
+         "signed_pct": 3.3240819458244,
+         "win_rate_pct": 59.75103734439834,
+         "unconditional_signed_pct": 0.6744480661075951,
+         "p_value": 0.013993003498250875
+        }
+       },
+       "portfolio": {
+        "gross": {
+         "total_return_pct": 62.130524481009594,
+         "cagr_pct": 8.551551753818497,
+         "mdd_pct": -10.909780615759178,
+         "sharpe": 0.9072261795672975,
+         "time_in_market_pct": 1.6419424369215163
+        },
+        "lighter": {
+         "total_return_pct": 60.72247820961809,
+         "cagr_pct": 8.390891254711331,
+         "mdd_pct": -11.056997909214894,
+         "sharpe": 0.8917594317950405,
+         "time_in_market_pct": 1.812405787301185
+        },
+        "binance": {
+         "total_return_pct": 57.25539463307507,
+         "cagr_pct": 7.990252136017806,
+         "mdd_pct": -11.424007772753386,
+         "sharpe": 0.853057522553768,
+         "time_in_market_pct": 1.812405787301185
+        }
+       },
+       "macd_turn_only_binance": {
+        "trades": 14258,
+        "distinct_days": 1988,
+        "mean_net_pct": 0.04959867187189058,
+        "median_net_pct": -0.8227053875039071,
+        "mean_gross_pct": 0.2147419283233517,
+        "win_rate_pct": 28.01234394725768,
+        "profit_factor": 1.0399324253813973,
+        "avg_bars": 5.072660962266798,
+        "mean_funding_pct": -0.024992937101634825,
+        "mean_net_2021_2023_pct": 0.14877780290662848,
+        "trades_2021_2023": 7301,
+        "mean_net_2024_2026_pct": -0.05448453003764244,
+        "trades_2024_2026": 6957
+       }
+      },
+      "N2_W3": {
+       "gross": {
+        "trades": 432,
+        "distinct_days": 178,
+        "mean_net_pct": 1.4184455086213388,
+        "median_net_pct": -1.3788974336139608,
+        "mean_gross_pct": 1.4083857319219582,
+        "win_rate_pct": 35.879629629629626,
+        "profit_factor": 1.7680761293825946,
+        "avg_bars": 9.583333333333334,
+        "mean_funding_pct": 0.010059776699380388,
+        "mean_net_2021_2023_pct": 2.2491291249941425,
+        "trades_2021_2023": 218,
+        "mean_net_2024_2026_pct": 0.5722350956808177,
+        "trades_2024_2026": 214
+       },
+       "lighter": {
+        "trades": 432,
+        "distinct_days": 178,
+        "mean_net_pct": 1.378163831474954,
+        "median_net_pct": -1.4186286071416045,
+        "mean_gross_pct": 1.4083857319219582,
+        "win_rate_pct": 35.41666666666667,
+        "profit_factor": 1.7361697838696606,
+        "avg_bars": 9.583333333333334,
+        "mean_funding_pct": 0.010059776699380388,
+        "mean_net_2021_2023_pct": 2.208684223104322,
+        "trades_2021_2023": 218,
+        "mean_net_2024_2026_pct": 0.5321196942076547,
+        "trades_2024_2026": 214
+       },
+       "binance": {
+        "trades": 432,
+        "distinct_days": 178,
+        "mean_net_pct": 1.277459638608993,
+        "median_net_pct": -1.5179565409607139,
+        "mean_gross_pct": 1.4083857319219582,
+        "win_rate_pct": 35.18518518518518,
+        "profit_factor": 1.6598620675669842,
+        "avg_bars": 9.583333333333334,
+        "mean_funding_pct": 0.010059776699380388,
+        "mean_net_2021_2023_pct": 2.1075719683797662,
+        "trades_2021_2023": 218,
+        "mean_net_2024_2026_pct": 0.4318311905247478,
+        "trades_2024_2026": 214
+       },
+       "e1_null": {
+        "p_value": 0.008995502248875561,
+        "null_median_mean_net_pct": -0.13239014553773915,
+        "null_p95_mean_net_pct": 0.6077072401527607
+       },
+       "verdict": {
+        "net_positive": true,
+        "significant": true,
+        "both_halves_positive": true,
+        "works": true
+       }
+      },
+      "N3_W1": {
+       "gross": {
+        "trades": 161,
+        "distinct_days": 91,
+        "mean_net_pct": 1.621511891404495,
+        "median_net_pct": -1.0341348579115617,
+        "mean_gross_pct": 1.6276965502231875,
+        "win_rate_pct": 40.37267080745342,
+        "profit_factor": 1.9309599228446324,
+        "avg_bars": 10.22360248447205,
+        "mean_funding_pct": -0.00618465881869235,
+        "mean_net_2021_2023_pct": 1.7515432133035094,
+        "trades_2021_2023": 84,
+        "mean_net_2024_2026_pct": 1.479659540241934,
+        "trades_2024_2026": 77
+       },
+       "lighter": {
+        "trades": 161,
+        "distinct_days": 91,
+        "mean_net_pct": 1.5811863520944505,
+        "median_net_pct": -1.0739280309399795,
+        "mean_gross_pct": 1.6276965502231875,
+        "win_rate_pct": 40.37267080745342,
+        "profit_factor": 1.8957216801386236,
+        "avg_bars": 10.22360248447205,
+        "mean_funding_pct": -0.00618465881869235,
+        "mean_net_2021_2023_pct": 1.711192510760359,
+        "trades_2021_2023": 84,
+        "mean_net_2024_2026_pct": 1.439361451731641,
+        "trades_2024_2026": 77
+       },
+       "binance": {
+        "trades": 161,
+        "distinct_days": 91,
+        "mean_net_pct": 1.4803725038193387,
+        "median_net_pct": -1.1734109635110237,
+        "mean_gross_pct": 1.6276965502231875,
+        "win_rate_pct": 40.37267080745342,
+        "profit_factor": 1.8115988602574973,
+        "avg_bars": 10.22360248447205,
+        "mean_funding_pct": -0.00618465881869235,
+        "mean_net_2021_2023_pct": 1.610315754402483,
+        "trades_2021_2023": 84,
+        "mean_net_2024_2026_pct": 1.3386162304559084,
+        "trades_2024_2026": 77
+       },
+       "e1_null": {
+        "p_value": 0.015992003998001,
+        "null_median_mean_net_pct": -0.17512604137895704,
+        "null_p95_mean_net_pct": 0.8033830631759317
+       },
+       "verdict": {
+        "net_positive": true,
+        "significant": false,
+        "both_halves_positive": true,
+        "works": false
+       }
+      },
+      "N3_W3": {
+       "gross": {
+        "trades": 295,
+        "distinct_days": 132,
+        "mean_net_pct": 0.24936842168010298,
+        "median_net_pct": -1.542449794229552,
+        "mean_gross_pct": 0.24801891605752005,
+        "win_rate_pct": 34.57627118644068,
+        "profit_factor": 1.119545883245509,
+        "avg_bars": 9.986440677966101,
+        "mean_funding_pct": 0.001349505622582905,
+        "mean_net_2021_2023_pct": -0.10850250628652125,
+        "trades_2021_2023": 144,
+        "mean_net_2024_2026_pct": 0.5906493066284066,
+        "trades_2024_2026": 151
+       },
+       "lighter": {
+        "trades": 295,
+        "distinct_days": 132,
+        "mean_net_pct": 0.2093188178968915,
+        "median_net_pct": -1.5821327365250497,
+        "mean_gross_pct": 0.24801891605752005,
+        "win_rate_pct": 34.57627118644068,
+        "profit_factor": 1.0991226410008272,
+        "avg_bars": 9.986440677966101,
+        "mean_funding_pct": 0.001349505622582905,
+        "mean_net_2021_2023_pct": -0.14847960737626167,
+        "trades_2021_2023": 144,
+        "mean_net_2024_2026_pct": 0.5505305612037396,
+        "trades_2024_2026": 151
+       },
+       "binance": {
+        "trades": 295,
+        "distinct_days": 132,
+        "mean_net_pct": 0.10919480843886271,
+        "median_net_pct": -1.681340092263794,
+        "mean_gross_pct": 0.24801891605752005,
+        "win_rate_pct": 34.57627118644068,
+        "profit_factor": 1.050179270075483,
+        "avg_bars": 9.986440677966101,
+        "mean_funding_pct": 0.001349505622582905,
+        "mean_net_2021_2023_pct": -0.24842236010061367,
+        "trades_2021_2023": 144,
+        "mean_net_2024_2026_pct": 0.4502336976420719,
+        "trades_2024_2026": 151
+       },
+       "e1_null": {
+        "p_value": 0.2688655672163918,
+        "null_median_mean_net_pct": -0.15460817042807035,
+        "null_p95_mean_net_pct": 0.6996430162283213
+       },
+       "verdict": {
+        "net_positive": true,
+        "significant": false,
+        "both_halves_positive": false,
+        "works": false
+       }
+      }
+     }
+    }
+   }
+  },
+  "1d": {
+   "first_bar": "2021-01-01 00:00:00+00:00",
+   "last_bar": "2026-11-21 00:00:00+00:00",
+   "sides": {
+    "short": {
+     "grid": {
+      "N1_W1": {
+       "gross": {
+        "trades": 138,
+        "distinct_days": 86,
+        "mean_net_pct": -3.012446067111484,
+        "median_net_pct": -4.152386842208195,
+        "mean_gross_pct": -3.284415444616493,
+        "win_rate_pct": 19.565217391304348,
+        "profit_factor": 0.47255482743550226,
+        "avg_bars": 7.282608695652174,
+        "mean_funding_pct": 0.27196937750500866,
+        "mean_net_2021_2023_pct": -2.6954775252105634,
+        "trades_2021_2023": 82,
+        "mean_net_2024_2026_pct": -3.4765785748949765,
+        "trades_2024_2026": 56
+       },
+       "lighter": {
+        "trades": 138,
+        "distinct_days": 86,
+        "mean_net_pct": -3.0531029502004072,
+        "median_net_pct": -4.193257784008335,
+        "mean_gross_pct": -3.284415444616493,
+        "win_rate_pct": 18.84057971014493,
+        "profit_factor": 0.4685489895832248,
+        "avg_bars": 7.282608695652174,
+        "mean_funding_pct": 0.27196937750500866,
+        "mean_net_2021_2023_pct": -2.7360845611446916,
+        "trades_2021_2023": 82,
+        "mean_net_2024_2026_pct": -3.517308448460562,
+        "trades_2024_2026": 56
+       },
+       "binance": {
+        "trades": 138,
+        "distinct_days": 86,
+        "mean_net_pct": -3.1547451579227155,
+        "median_net_pct": -4.295435138508688,
+        "mean_gross_pct": -3.284415444616493,
+        "win_rate_pct": 18.84057971014493,
+        "profit_factor": 0.4587782189091477,
+        "avg_bars": 7.282608695652174,
+        "mean_funding_pct": 0.27196937750500866,
+        "mean_net_2021_2023_pct": -2.8376021509800142,
+        "trades_2021_2023": 82,
+        "mean_net_2024_2026_pct": -3.619133132374529,
+        "trades_2024_2026": 56
+       },
+       "e1_null": {
+        "p_value": 0.9535232383808095,
+        "null_median_mean_net_pct": -0.9847065518160916,
+        "null_p95_mean_net_pct": 0.9382108235416131
+       },
+       "verdict": {
+        "net_positive": false,
+        "significant": false,
+        "both_halves_positive": false,
+        "works": false
+       }
+      },
+      "N1_W3": {
+       "gross": {
+        "trades": 199,
+        "distinct_days": 121,
+        "mean_net_pct": -3.0209126987693247,
+        "median_net_pct": -4.066461963733489,
+        "mean_gross_pct": -3.3153889550946705,
+        "win_rate_pct": 23.115577889447238,
+        "profit_factor": 0.4652952203574766,
+        "avg_bars": 7.49748743718593,
+        "mean_funding_pct": 0.2944762563253456,
+        "mean_net_2021_2023_pct": -3.0804262266377194,
+        "trades_2021_2023": 121,
+        "mean_net_2024_2026_pct": -2.9285904311786104,
+        "trades_2024_2026": 78
+       },
+       "lighter": {
+        "trades": 199,
+        "distinct_days": 121,
+        "mean_net_pct": -3.0615757765603444,
+        "median_net_pct": -4.107291314309816,
+        "mean_gross_pct": -3.3153889550946705,
+        "win_rate_pct": 22.110552763819097,
+        "profit_factor": 0.4611534749672365,
+        "avg_bars": 7.49748743718593,
+        "mean_funding_pct": 0.2944762563253456,
+        "mean_net_2021_2023_pct": -3.121114949371309,
+        "trades_2021_2023": 121,
+        "mean_net_2024_2026_pct": -2.969213726430513,
+        "trades_2024_2026": 78
+       },
+       "binance": {
+        "trades": 199,
+        "distinct_days": 121,
+        "mean_net_pct": -3.1632334710378904,
+        "median_net_pct": -4.209364690750638,
+        "mean_gross_pct": -3.3153889550946705,
+        "win_rate_pct": 22.110552763819097,
+        "profit_factor": 0.451066873969351,
+        "avg_bars": 7.49748743718593,
+        "mean_funding_pct": 0.2944762563253456,
+        "mean_net_2021_2023_pct": -3.222836756205285,
+        "trades_2021_2023": 121,
+        "mean_net_2024_2026_pct": -3.070771964560268,
+        "trades_2024_2026": 78
+       },
+       "e1_null": {
+        "p_value": 0.9560219890054973,
+        "null_median_mean_net_pct": -0.979319414552491,
+        "null_p95_mean_net_pct": 0.6577810666499009
+       },
+       "verdict": {
+        "net_positive": false,
+        "significant": false,
+        "both_halves_positive": false,
+        "works": false
+       }
+      },
+      "N2_W1": {
+       "gross": {
+        "trades": 81,
+        "distinct_days": 58,
+        "mean_net_pct": -3.5036637672475215,
+        "median_net_pct": -4.274816445888228,
+        "mean_gross_pct": -3.763885581260367,
+        "win_rate_pct": 19.753086419753085,
+        "profit_factor": 0.38047604386591755,
+        "avg_bars": 7.061728395061729,
+        "mean_funding_pct": 0.2602218140128447,
+        "mean_net_2021_2023_pct": -3.657555066079335,
+        "trades_2021_2023": 43,
+        "mean_net_2024_2026_pct": -3.32952361330626,
+        "trades_2024_2026": 38
+       },
+       "lighter": {
+        "trades": 81,
+        "distinct_days": 58,
+        "mean_net_pct": -3.5444165443637745,
+        "median_net_pct": -4.315705152582606,
+        "mean_gross_pct": -3.763885581260367,
+        "win_rate_pct": 18.51851851851852,
+        "profit_factor": 0.3769545474108151,
+        "avg_bars": 7.061728395061729,
+        "mean_funding_pct": 0.2602218140128447,
+        "mean_net_2021_2023_pct": -3.6983451885739544,
+        "trades_2021_2023": 43,
+        "mean_net_2024_2026_pct": -3.3702341311785697,
+        "trades_2024_2026": 38
+       },
+       "binance": {
+        "trades": 81,
+        "distinct_days": 58,
+        "mean_net_pct": -3.646298487154405,
+        "median_net_pct": -4.417926919318549,
+        "mean_gross_pct": -3.763885581260367,
+        "win_rate_pct": 18.51851851851852,
+        "profit_factor": 0.36841495275733316,
+        "avg_bars": 7.061728395061729,
+        "mean_funding_pct": 0.2602218140128447,
+        "mean_net_2021_2023_pct": -3.8003204948105016,
+        "trades_2021_2023": 43,
+        "mean_net_2024_2026_pct": -3.472010425859347,
+        "trades_2024_2026": 38
+       },
+       "e1_null": {
+        "p_value": 0.974512743628186,
+        "null_median_mean_net_pct": -1.0354698045817095,
+        "null_p95_mean_net_pct": 0.8338680213852185
+       },
+       "verdict": {
+        "net_positive": false,
+        "significant": false,
+        "both_halves_positive": false,
+        "works": false
+       },
+       "post_hoc": {
+        "median_net_pct": -4.417926919318549,
+        "median_p_value": 1.0,
+        "trimmed_1pct_mean_net_pct": -3.6565366917046704,
+        "trimmed_p_value": 0.9950024987506247,
+        "mean_without_best_trade_pct": -3.998583616223852,
+        "best_trade_pct": 24.536511838401392,
+        "mean_without_best_1_days_pct": -4.288539770458623,
+        "mean_without_best_3_days_pct": -4.751388684698289,
+        "mean_without_best_5_days_pct": -5.1603368667669995,
+        "by_year": {
+         "2021": {
+          "trades": 23,
+          "mean_net_pct": -4.192217232964354
+         },
+         "2022": {
+          "trades": 3,
+          "mean_net_pct": -0.18215005805867143
+         },
+         "2023": {
+          "trades": 17,
+          "mean_net_pct": -3.908607926146789
+         },
+         "2024": {
+          "trades": 20,
+          "mean_net_pct": -3.2914037633340403
+         },
+         "2025": {
+          "trades": 13,
+          "mean_net_pct": -3.1962647772462
+         },
+         "2026": {
+          "trades": 5,
+          "mean_net_pct": -4.911375762354754
+         }
+        }
+       },
+       "event_study": {
+        "pre_5_bars_signed_pct": -2.437640484665232,
+        "h1": {
+         "signed_pct": -0.9794217622703681,
+         "win_rate_pct": 45.67901234567901,
+         "unconditional_signed_pct": -0.17287651181708102,
+         "p_value": 0.9005497251374313
+        },
+        "h3": {
+         "signed_pct": -2.404125206147455,
+         "win_rate_pct": 40.74074074074074,
+         "unconditional_signed_pct": -0.49498688001641333,
+         "p_value": 0.9600199900049975
+        },
+        "h6": {
+         "signed_pct": -2.1193331527875583,
+         "win_rate_pct": 45.67901234567901,
+         "unconditional_signed_pct": -1.0127583698853024,
+         "p_value": 0.800599700149925
+        },
+        "h12": {
+         "signed_pct": -2.056416275928025,
+         "win_rate_pct": 48.148148148148145,
+         "unconditional_signed_pct": -2.1690953038925387,
+         "p_value": 0.6016991504247876
+        },
+        "h24": {
+         "signed_pct": -3.6889727881283183,
+         "win_rate_pct": 48.148148148148145,
+         "unconditional_signed_pct": -4.745412955628681,
+         "p_value": 0.5552223888055972
+        }
+       },
+       "portfolio": {
+        "gross": {
+         "total_return_pct": -26.0711558549906,
+         "cagr_pct": -4.99991783953716,
+         "mdd_pct": -27.286129304696093,
+         "sharpe": -0.7852400589451304,
+         "time_in_market_pct": 2.4174802417480246
+        },
+        "lighter": {
+         "total_return_pct": -26.288758598149553,
+         "cagr_pct": -5.047457436585335,
+         "mdd_pct": -27.49623269960758,
+         "sharpe": -0.793145752596168,
+         "time_in_market_pct": 2.7598157305270274
+        },
+        "binance": {
+         "total_return_pct": -26.829997521825145,
+         "cagr_pct": -5.166209000828692,
+         "mdd_pct": -28.018868130962904,
+         "sharpe": -0.8128910882358672,
+         "time_in_market_pct": 2.7598157305270274
+        }
+       },
+       "macd_turn_only_binance": {
+        "trades": 2348,
+        "distinct_days": 815,
+        "mean_net_pct": -0.44200265413941003,
+        "median_net_pct": -1.6147528564757838,
+        "mean_gross_pct": -0.37831430456446363,
+        "win_rate_pct": 31.814310051107324,
+        "profit_factor": 0.8581231165966673,
+        "avg_bars": 4.971465076660988,
+        "mean_funding_pct": 0.07657647043824879,
+        "mean_net_2021_2023_pct": -0.7037689739214796,
+        "trades_2021_2023": 1191,
+        "mean_net_2024_2026_pct": -0.17254397923842027,
+        "trades_2024_2026": 1157
+       }
+      },
+      "N2_W3": {
+       "gross": {
+        "trades": 124,
+        "distinct_days": 83,
+        "mean_net_pct": -3.405730634832363,
+        "median_net_pct": -4.356086938017384,
+        "mean_gross_pct": -3.727288333726105,
+        "win_rate_pct": 24.193548387096776,
+        "profit_factor": 0.41541968034695675,
+        "avg_bars": 7.661290322580645,
+        "mean_funding_pct": 0.3215576988937408,
+        "mean_net_2021_2023_pct": -3.9356676529469357,
+        "trades_2021_2023": 69,
+        "mean_net_2024_2026_pct": -2.740900557561355,
+        "trades_2024_2026": 55
+       },
+       "lighter": {
+        "trades": 124,
+        "distinct_days": 83,
+        "mean_net_pct": -3.4464760924991102,
+        "median_net_pct": -4.396991733145697,
+        "mean_gross_pct": -3.727288333726105,
+        "win_rate_pct": 22.58064516129032,
+        "profit_factor": 0.4116290735693558,
+        "avg_bars": 7.661290322580645,
+        "mean_funding_pct": 0.3215576988937408,
+        "mean_net_2021_2023_pct": -3.976533454367052,
+        "trades_2021_2023": 69,
+        "mean_net_2024_2026_pct": -2.781495038519327,
+        "trades_2024_2026": 55
+       },
+       "binance": {
+        "trades": 124,
+        "distinct_days": 83,
+        "mean_net_pct": -3.548339736665972,
+        "median_net_pct": -4.499253720966479,
+        "mean_gross_pct": -3.727288333726105,
+        "win_rate_pct": 22.58064516129032,
+        "profit_factor": 0.4024420800021675,
+        "avg_bars": 7.661290322580645,
+        "mean_funding_pct": 0.3215576988937408,
+        "mean_net_2021_2023_pct": -4.078697957917342,
+        "trades_2021_2023": 69,
+        "mean_net_2024_2026_pct": -2.8829812409142552,
+        "trades_2024_2026": 55
+       },
+       "e1_null": {
+        "p_value": 0.9695152423788106,
+        "null_median_mean_net_pct": -0.9442466083305241,
+        "null_p95_mean_net_pct": 0.5897961148011203
+       },
+       "verdict": {
+        "net_positive": false,
+        "significant": false,
+        "both_halves_positive": false,
+        "works": false
+       }
+      },
+      "N3_W1": {
+       "gross": {
+        "trades": 67,
+        "distinct_days": 47,
+        "mean_net_pct": -3.7143025912337126,
+        "median_net_pct": -4.274816445888228,
+        "mean_gross_pct": -3.9748029382930588,
+        "win_rate_pct": 19.402985074626866,
+        "profit_factor": 0.3505702931956175,
+        "avg_bars": 6.955223880597015,
+        "mean_funding_pct": 0.26050034705934616,
+        "mean_net_2021_2023_pct": -4.430329503272675,
+        "trades_2021_2023": 35,
+        "mean_net_2024_2026_pct": -2.9311481561910973,
+        "trades_2024_2026": 32
+       },
+       "lighter": {
+        "trades": 67,
+        "distinct_days": 47,
+        "mean_net_pct": -3.75509755182137,
+        "median_net_pct": -4.315705152582606,
+        "mean_gross_pct": -3.9748029382930588,
+        "win_rate_pct": 17.91044776119403,
+        "profit_factor": 0.34727580985922085,
+        "avg_bars": 6.955223880597015,
+        "mean_funding_pct": 0.26050034705934616,
+        "mean_net_2021_2023_pct": -4.471271440326943,
+        "trades_2021_2023": 35,
+        "mean_net_2024_2026_pct": -2.9717823612684007,
+        "trades_2024_2026": 32
+       },
+       "binance": {
+        "trades": 67,
+        "distinct_days": 47,
+        "mean_net_pct": -3.8570849532905176,
+        "median_net_pct": -4.417926919318549,
+        "mean_gross_pct": -3.9748029382930588,
+        "win_rate_pct": 17.91044776119403,
+        "profit_factor": 0.3393127847696941,
+        "avg_bars": 6.955223880597015,
+        "mean_funding_pct": 0.26050034705934616,
+        "mean_net_2021_2023_pct": -4.573626282962615,
+        "trades_2021_2023": 35,
+        "mean_net_2024_2026_pct": -3.0733678739616597,
+        "trades_2024_2026": 32
+       },
+       "e1_null": {
+        "p_value": 0.9730134932533733,
+        "null_median_mean_net_pct": -1.0084731260330067,
+        "null_p95_mean_net_pct": 1.0796482132963678
+       },
+       "verdict": {
+        "net_positive": false,
+        "significant": false,
+        "both_halves_positive": false,
+        "works": false
+       }
+      },
+      "N3_W3": {
+       "gross": {
+        "trades": 101,
+        "distinct_days": 70,
+        "mean_net_pct": -3.866858465317751,
+        "median_net_pct": -4.537194204307096,
+        "mean_gross_pct": -4.143485588149386,
+        "win_rate_pct": 22.772277227722775,
+        "profit_factor": 0.3627065969997511,
+        "avg_bars": 7.475247524752476,
+        "mean_funding_pct": 0.27662712283163404,
+        "mean_net_2021_2023_pct": -4.987600679318848,
+        "trades_2021_2023": 57,
+        "mean_net_2024_2026_pct": -2.41498786990724,
+        "trades_2024_2026": 44
+       },
+       "lighter": {
+        "trades": 101,
+        "distinct_days": 70,
+        "mean_net_pct": -3.9076871624353817,
+        "median_net_pct": -4.578120621136705,
+        "mean_gross_pct": -4.143485588149386,
+        "win_rate_pct": 21.782178217821784,
+        "profit_factor": 0.35938554540602696,
+        "avg_bars": 7.475247524752476,
+        "mean_funding_pct": 0.27662712283163404,
+        "mean_net_2021_2023_pct": -5.028663696068095,
+        "trades_2021_2023": 57,
+        "mean_net_2024_2026_pct": -2.4555130165930015,
+        "trades_2024_2026": 44
+       },
+       "binance": {
+        "trades": 101,
+        "distinct_days": 70,
+        "mean_net_pct": -4.0097589052294556,
+        "median_net_pct": -4.680436663210729,
+        "mean_gross_pct": -4.143485588149386,
+        "win_rate_pct": 21.782178217821784,
+        "profit_factor": 0.35130054912221914,
+        "avg_bars": 7.475247524752476,
+        "mean_funding_pct": 0.27662712283163404,
+        "mean_net_2021_2023_pct": -5.131321237941211,
+        "trades_2021_2023": 57,
+        "mean_net_2024_2026_pct": -2.556825883307408,
+        "trades_2024_2026": 44
+       },
+       "e1_null": {
+        "p_value": 0.9765117441279361,
+        "null_median_mean_net_pct": -0.975092662007305,
+        "null_p95_mean_net_pct": 0.770055418860107
+       },
+       "verdict": {
+        "net_positive": false,
+        "significant": false,
+        "both_halves_positive": false,
+        "works": false
+       }
+      }
+     }
+    },
+    "long": {
+     "grid": {
+      "N1_W1": {
+       "gross": {
+        "trades": 64,
+        "distinct_days": 45,
+        "mean_net_pct": -1.143811663922243,
+        "median_net_pct": -3.528070396872636,
+        "mean_gross_pct": -1.1471309241862593,
+        "win_rate_pct": 35.9375,
+        "profit_factor": 0.7479094438928211,
+        "avg_bars": 9.75,
+        "mean_funding_pct": 0.00331926026401597,
+        "mean_net_2021_2023_pct": 0.34875800908081783,
+        "trades_2021_2023": 36,
+        "mean_net_2024_2026_pct": -3.0628298149261792,
+        "trades_2024_2026": 28
+       },
+       "lighter": {
+        "trades": 64,
+        "distinct_days": 45,
+        "mean_net_pct": -1.183582237737406,
+        "median_net_pct": -3.567355557463056,
+        "mean_gross_pct": -1.1471309241862593,
+        "win_rate_pct": 34.375,
+        "profit_factor": 0.7405725512032367,
+        "avg_bars": 9.75,
+        "mean_funding_pct": 0.00331926026401597,
+        "mean_net_2021_2023_pct": 0.3086904863059068,
+        "trades_2021_2023": 36,
+        "mean_net_2024_2026_pct": -3.102218597221666,
+        "trades_2024_2026": 28
+       },
+       "binance": {
+        "trades": 64,
+        "distinct_days": 45,
+        "mean_net_pct": -1.283008672275313,
+        "median_net_pct": -3.6655684589391044,
+        "mean_gross_pct": -1.1471309241862593,
+        "win_rate_pct": 34.375,
+        "profit_factor": 0.7226311939086414,
+        "avg_bars": 9.75,
+        "mean_funding_pct": 0.00331926026401597,
+        "mean_net_2021_2023_pct": 0.20852167936863056,
+        "trades_2021_2023": 36,
+        "mean_net_2024_2026_pct": -3.2006905529603826,
+        "trades_2024_2026": 28
+       },
+       "e1_null": {
+        "p_value": 0.8245877061469266,
+        "null_median_mean_net_pct": 0.8960993396871172,
+        "null_p95_mean_net_pct": 7.977246732047833
+       },
+       "verdict": {
+        "net_positive": false,
+        "significant": false,
+        "both_halves_positive": false,
+        "works": false
+       }
+      },
+      "N1_W3": {
+       "gross": {
+        "trades": 97,
+        "distinct_days": 65,
+        "mean_net_pct": -1.7861298630214517,
+        "median_net_pct": -4.045920727928555,
+        "mean_gross_pct": -1.7804312494144974,
+        "win_rate_pct": 32.98969072164948,
+        "profit_factor": 0.6371063821101804,
+        "avg_bars": 9.082474226804123,
+        "mean_funding_pct": -0.0056986136069539645,
+        "mean_net_2021_2023_pct": -0.25851954289579576,
+        "trades_2021_2023": 53,
+        "mean_net_2024_2026_pct": -3.626205930445537,
+        "trades_2024_2026": 44
+       },
+       "lighter": {
+        "trades": 97,
+        "distinct_days": 65,
+        "mean_net_pct": -1.825773776771569,
+        "median_net_pct": -4.085119822239697,
+        "mean_gross_pct": -1.7804312494144974,
+        "win_rate_pct": 31.958762886597935,
+        "profit_factor": 0.6310004959031655,
+        "avg_bars": 9.082474226804123,
+        "mean_funding_pct": -0.0056986136069539645,
+        "mean_net_2021_2023_pct": -0.29846913830924193,
+        "trades_2021_2023": 53,
+        "mean_net_2024_2026_pct": -3.665481636737553,
+        "trades_2024_2026": 44
+       },
+       "binance": {
+        "trades": 97,
+        "distinct_days": 65,
+        "mean_net_pct": -1.9248835611468613,
+        "median_net_pct": -4.183117558017552,
+        "mean_gross_pct": -1.7804312494144974,
+        "win_rate_pct": 31.958762886597935,
+        "profit_factor": 0.6160583886462128,
+        "avg_bars": 9.082474226804123,
+        "mean_funding_pct": -0.0056986136069539645,
+        "mean_net_2021_2023_pct": -0.39834312684285733,
+        "trades_2021_2023": 53,
+        "mean_net_2024_2026_pct": -3.763670902467594,
+        "trades_2024_2026": 44
+       },
+       "e1_null": {
+        "p_value": 0.9120439780109945,
+        "null_median_mean_net_pct": 0.8644297965871246,
+        "null_p95_mean_net_pct": 8.303818381860355
+       },
+       "verdict": {
+        "net_positive": false,
+        "significant": false,
+        "both_halves_positive": false,
+        "works": false
+       }
+      },
+      "N2_W1": {
+       "gross": {
+        "trades": 35,
+        "distinct_days": 28,
+        "mean_net_pct": -2.6814855483785847,
+        "median_net_pct": -3.338006313985268,
+        "mean_gross_pct": -2.812358978391476,
+        "win_rate_pct": 37.142857142857146,
+        "profit_factor": 0.44768362441452847,
+        "avg_bars": 9.971428571428572,
+        "mean_funding_pct": 0.13087343001289162,
+        "mean_net_2021_2023_pct": -2.3255833253829414,
+        "trades_2021_2023": 19,
+        "mean_net_2024_2026_pct": -3.10411943818591,
+        "trades_2024_2026": 16
+       },
+       "lighter": {
+        "trades": 35,
+        "distinct_days": 28,
+        "mean_net_pct": -2.7209230765829058,
+        "median_net_pct": -3.377337308802611,
+        "mean_gross_pct": -2.812358978391476,
+        "win_rate_pct": 34.285714285714285,
+        "profit_factor": 0.4423918691558688,
+        "avg_bars": 9.971428571428572,
+        "mean_funding_pct": 0.13087343001289162,
+        "mean_net_2021_2023_pct": -2.3650755876763774,
+        "trades_2021_2023": 19,
+        "mean_net_2024_2026_pct": -3.143491969659409,
+        "trades_2024_2026": 16
+       },
+       "binance": {
+        "trades": 35,
+        "distinct_days": 28,
+        "mean_net_pct": -2.819516897093711,
+        "median_net_pct": -3.4756647958459683,
+        "mean_gross_pct": -2.812358978391476,
+        "win_rate_pct": 34.285714285714285,
+        "profit_factor": 0.42958389106190076,
+        "avg_bars": 9.971428571428572,
+        "mean_funding_pct": 0.13087343001289162,
+        "mean_net_2021_2023_pct": -2.4638062434099677,
+        "trades_2021_2023": 19,
+        "mean_net_2024_2026_pct": -3.241923298343155,
+        "trades_2024_2026": 16
+       },
+       "e1_null": {
+        "p_value": 0.9105447276361819,
+        "null_median_mean_net_pct": 1.4216239004319347,
+        "null_p95_mean_net_pct": 11.46040502720161
+       },
+       "verdict": {
+        "net_positive": false,
+        "significant": false,
+        "both_halves_positive": false,
+        "works": false
+       },
+       "post_hoc": {
+        "median_net_pct": -3.4756647958459683,
+        "median_p_value": 0.8290854572713643,
+        "trimmed_1pct_mean_net_pct": -3.6158726330271653,
+        "trimmed_p_value": 0.9615192403798101,
+        "mean_without_best_trade_pct": -4.140317673286405,
+        "best_trade_pct": 42.0877094934579,
+        "mean_without_best_1_days_pct": -4.140317673286405,
+        "mean_without_best_3_days_pct": -4.765025971046797,
+        "mean_without_best_5_days_pct": -5.38422421865927,
+        "by_year": {
+         "2021": {
+          "trades": 2,
+          "mean_net_pct": 16.150218991685726
+         },
+         "2022": {
+          "trades": 13,
+          "mean_net_pct": -6.504624764755593
+         },
+         "2023": {
+          "trades": 4,
+          "mean_net_pct": 1.3618413334154633
+         },
+         "2024": {
+          "trades": 1,
+          "mean_net_pct": 2.34040762162896
+         },
+         "2025": {
+          "trades": 6,
+          "mean_net_pct": -5.857184353608188
+         },
+         "2026": {
+          "trades": 9,
+          "mean_net_pct": -2.118674919274479
+         }
+        }
+       },
+       "event_study": {
+        "pre_5_bars_signed_pct": -3.722182812503722,
+        "h1": {
+         "signed_pct": -0.6787404567895426,
+         "win_rate_pct": 54.285714285714285,
+         "unconditional_signed_pct": 0.17287651181708102,
+         "p_value": 0.8055972013993004
+        },
+        "h3": {
+         "signed_pct": -0.9787550330993011,
+         "win_rate_pct": 42.857142857142854,
+         "unconditional_signed_pct": 0.49498688001641333,
+         "p_value": 0.7896051974012993
+        },
+        "h6": {
+         "signed_pct": -0.2213246376626337,
+         "win_rate_pct": 52.94117647058824,
+         "unconditional_signed_pct": 1.0127583698853024,
+         "p_value": 0.6811594202898551
+        },
+        "h12": {
+         "signed_pct": -0.6538070854288347,
+         "win_rate_pct": 52.94117647058824,
+         "unconditional_signed_pct": 2.1690953038925387,
+         "p_value": 0.743128435782109
+        },
+        "h24": {
+         "signed_pct": 1.51234930238413,
+         "win_rate_pct": 51.515151515151516,
+         "unconditional_signed_pct": 4.745412955628681,
+         "p_value": 0.6591704147926037
+        }
+       },
+       "portfolio": {
+        "gross": {
+         "total_return_pct": -7.067350528135197,
+         "cagr_pct": -1.2368735322308644,
+         "mdd_pct": -11.629108240994068,
+         "sharpe": -0.3014697638419589,
+         "time_in_market_pct": 1.4750010565910148
+        },
+        "lighter": {
+         "total_return_pct": -7.185809195506499,
+         "cagr_pct": -1.2582616751071862,
+         "mdd_pct": -11.71130210568192,
+         "sharpe": -0.3069555218624742,
+         "time_in_market_pct": 1.622923798656016
+        },
+        "binance": {
+         "total_return_pct": -7.4813097865807805,
+         "cagr_pct": -1.3117143258451924,
+         "mdd_pct": -11.916462974714715,
+         "sharpe": -0.32065096672372584,
+         "time_in_market_pct": 1.622923798656016
+        }
+       },
+       "macd_turn_only_binance": {
+        "trades": 2342,
+        "distinct_days": 839,
+        "mean_net_pct": 1.0466822824236763,
+        "median_net_pct": -2.093112810865299,
+        "mean_gross_pct": 1.3810035123649753,
+        "win_rate_pct": 28.010247651579846,
+        "profit_factor": 1.3423520337795336,
+        "avg_bars": 5.089666951323655,
+        "mean_funding_pct": -0.19335452748264384,
+        "mean_net_2021_2023_pct": 1.95453026610375,
+        "trades_2021_2023": 1187,
+        "mean_net_2024_2026_pct": 0.1136818004944573,
+        "trades_2024_2026": 1155
+       }
+      },
+      "N2_W3": {
+       "gross": {
+        "trades": 57,
+        "distinct_days": 41,
+        "mean_net_pct": -2.7670284375292753,
+        "median_net_pct": -4.098003137238338,
+        "mean_gross_pct": -2.848761580760226,
+        "win_rate_pct": 31.57894736842105,
+        "profit_factor": 0.4885085554319795,
+        "avg_bars": 8.736842105263158,
+        "mean_funding_pct": 0.0817331432309503,
+        "mean_net_2021_2023_pct": -2.4961055862307635,
+        "trades_2021_2023": 29,
+        "mean_net_2024_2026_pct": -3.047627104945591,
+        "trades_2024_2026": 28
+       },
+       "lighter": {
+        "trades": 57,
+        "distinct_days": 41,
+        "mean_net_pct": -2.806458685213123,
+        "median_net_pct": -4.137186121708291,
+        "mean_gross_pct": -2.848761580760226,
+        "win_rate_pct": 29.82456140350877,
+        "profit_factor": 0.48375611522885203,
+        "avg_bars": 8.736842105263158,
+        "mean_funding_pct": 0.0817331432309503,
+        "mean_net_2021_2023_pct": -2.535576828615399,
+        "trades_2021_2023": 29,
+        "mean_net_2024_2026_pct": -3.0870148938321944,
+        "trades_2024_2026": 28
+       },
+       "binance": {
+        "trades": 57,
+        "distinct_days": 41,
+        "mean_net_pct": -2.905034304422743,
+        "median_net_pct": -4.235143582883173,
+        "mean_gross_pct": -2.848761580760226,
+        "win_rate_pct": 29.82456140350877,
+        "profit_factor": 0.4721730112523719,
+        "avg_bars": 8.736842105263158,
+        "mean_funding_pct": 0.0817331432309503,
+        "mean_net_2021_2023_pct": -2.6342549345769863,
+        "trades_2021_2023": 29,
+        "mean_net_2024_2026_pct": -3.1854843660487053,
+        "trades_2024_2026": 28
+       },
+       "e1_null": {
+        "p_value": 0.9540229885057471,
+        "null_median_mean_net_pct": 1.0208174947701452,
+        "null_p95_mean_net_pct": 10.440671337071088
+       },
+       "verdict": {
+        "net_positive": false,
+        "significant": false,
+        "both_halves_positive": false,
+        "works": false
+       }
+      },
+      "N3_W1": {
+       "gross": {
+        "trades": 22,
+        "distinct_days": 17,
+        "mean_net_pct": -3.495644936443698,
+        "median_net_pct": -2.8512377981319657,
+        "mean_gross_pct": -3.6219969793163136,
+        "win_rate_pct": 36.36363636363637,
+        "profit_factor": 0.25975838123541123,
+        "avg_bars": 8.727272727272727,
+        "mean_funding_pct": 0.12635204287261526,
+        "mean_net_2021_2023_pct": -3.6906211969992544,
+        "trades_2021_2023": 13,
+        "mean_net_2024_2026_pct": -3.2140125600856724,
+        "trades_2024_2026": 9
+       },
+       "lighter": {
+        "trades": 22,
+        "distinct_days": 17,
+        "mean_net_pct": -3.5349205370478343,
+        "median_net_pct": -2.8906765464987725,
+        "mean_gross_pct": -3.6219969793163136,
+        "win_rate_pct": 36.36363636363637,
+        "profit_factor": 0.25530599881455135,
+        "avg_bars": 8.727272727272727,
+        "mean_funding_pct": 0.12635204287261526,
+        "mean_net_2021_2023_pct": -3.729846909125826,
+        "trades_2021_2023": 13,
+        "mean_net_2024_2026_pct": -3.2533602218240705,
+        "trades_2024_2026": 9
+       },
+       "binance": {
+        "trades": 22,
+        "distinct_days": 17,
+        "mean_net_pct": -3.633109538558176,
+        "median_net_pct": -2.9892734174157916,
+        "mean_gross_pct": -3.6219969793163136,
+        "win_rate_pct": 36.36363636363637,
+        "profit_factor": 0.24437361412213854,
+        "avg_bars": 8.727272727272727,
+        "mean_funding_pct": 0.12635204287261526,
+        "mean_net_2021_2023_pct": -3.8279111894422546,
+        "trades_2021_2023": 13,
+        "mean_net_2024_2026_pct": -3.3517293761700637,
+        "trades_2024_2026": 9
+       },
+       "e1_null": {
+        "p_value": 0.9495252373813093,
+        "null_median_mean_net_pct": 0.9619075200403261,
+        "null_p95_mean_net_pct": 13.545298409880733
+       },
+       "verdict": {
+        "net_positive": false,
+        "significant": false,
+        "both_halves_positive": false,
+        "works": false
+       }
+      },
+      "N3_W3": {
+       "gross": {
+        "trades": 35,
+        "distinct_days": 26,
+        "mean_net_pct": -3.928276071864228,
+        "median_net_pct": -3.699929454896293,
+        "mean_gross_pct": -4.02712847027355,
+        "win_rate_pct": 28.57142857142857,
+        "profit_factor": 0.27956388376837077,
+        "avg_bars": 7.485714285714286,
+        "mean_funding_pct": 0.09885239840932182,
+        "mean_net_2021_2023_pct": -4.534837272895303,
+        "trades_2021_2023": 19,
+        "mean_net_2024_2026_pct": -3.207984645639825,
+        "trades_2024_2026": 16
+       },
+       "lighter": {
+        "trades": 35,
+        "distinct_days": 26,
+        "mean_net_pct": -3.967470646170172,
+        "median_net_pct": -3.7391846406174705,
+        "mean_gross_pct": -4.02712847027355,
+        "win_rate_pct": 28.57142857142857,
+        "profit_factor": 0.27602377302665326,
+        "avg_bars": 7.485714285714286,
+        "mean_funding_pct": 0.09885239840932182,
+        "mean_net_2021_2023_pct": -4.573899848938152,
+        "trades_2021_2023": 19,
+        "mean_net_2024_2026_pct": -3.2473359678831977,
+        "trades_2024_2026": 16
+       },
+       "binance": {
+        "trades": 35,
+        "distinct_days": 26,
+        "mean_net_pct": -4.065457081935037,
+        "median_net_pct": -3.837322604920413,
+        "mean_gross_pct": -4.02712847027355,
+        "win_rate_pct": 28.57142857142857,
+        "profit_factor": 0.2673268773352925,
+        "avg_bars": 7.485714285714286,
+        "mean_funding_pct": 0.09885239840932182,
+        "mean_net_2021_2023_pct": -4.671556289045274,
+        "trades_2021_2023": 19,
+        "mean_net_2024_2026_pct": -3.3457142734916303,
+        "trades_2024_2026": 16
+       },
+       "e1_null": {
+        "p_value": 0.9805097451274363,
+        "null_median_mean_net_pct": 1.2087910045602328,
+        "null_p95_mean_net_pct": 12.031925812735762
+       },
+       "verdict": {
+        "net_positive": false,
+        "significant": false,
+        "both_halves_positive": false,
+        "works": false
+       }
+      }
+     }
+    }
+   }
+  }
+ }
+}
