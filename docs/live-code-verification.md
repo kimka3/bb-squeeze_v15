@@ -183,3 +183,14 @@ git worktree add --detach /tmp/base a13728f
 cd /tmp/base && python3 src/live/replay.py --bars 99999      # PASS 대조
 git diff a13728f origin/codex/retired-order-audit-20261024 -- src/live/replay.py
 ```
+
+---
+
+## 추가 확인 2026-12-29 — 실거래는 Lighter 시세로 신호를 내는 것으로 보임
+
+- 12-28 XRP 숏: 00:00Z 봉의 BB폭 확대율이 Binance 11.8%, Lighter 12.3%(기준 12%)라 신호가 Lighter에만 있습니다.
+- 실거래 2R 익절가에서 역산한 1R(0.013275)이 Lighter ATR(0.013274)과 일치하고 Binance ATR(0.013623)과 다릅니다.
+- GitHub의 모든 계보에서 `feed.py`는 Binance 봉을 읽습니다. 따라서 **배포된 코드가 GitHub에 없는 버전일 가능성이 큽니다**(박스 미확인).
+- Lighter 시세 백테스트: `python src/live/lighter_run.py --out results_lighter10_20261229`
+  (2025-07-01~, 10종목, 수수료 0, 총한도 4%): +33.0% / MDD -29.1%. 같은 구간 Binance +19.4% / -29.8%.
+  진입 95건 공통, Lighter에만 9건, Binance에만 7건. `--fetch`는 `data/lighter/`를 다시 받습니다.
