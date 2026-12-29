@@ -1,4 +1,4 @@
-"""Ten-symbol backtest on Lighter's own candles, next to Binance over the same window.
+"""Backtest on Lighter's own candles, next to Binance over the same window.
 
 Live fills on 2026-12-28 matched a signal that exists on Lighter candles and not
 on Binance ones (BB-width growth 12.3% vs 11.8%, threshold 12%), so the Binance
@@ -11,6 +11,10 @@ equity at that date, so the comparison is price source only.
 
     python src/live/lighter_run.py --fetch
     python src/live/lighter_run.py --out results_lighter10_20261229
+    python src/live/lighter_run.py --drop ADAUSDT LTCUSDT AVAXUSDT LINKUSDT \
+        --out results_lighter6_20261229
+
+A subset keeps the ten-symbol window so the two universes stay comparable.
 """
 from __future__ import annotations
 
@@ -243,8 +247,12 @@ if __name__ == '__main__':
     ap = argparse.ArgumentParser()
     ap.add_argument('--fetch', action='store_true')
     ap.add_argument('--out')
+    ap.add_argument('--drop', nargs='*', default=[], help='symbols to leave out of the live ten')
     a = ap.parse_args()
+    if set(a.drop) - set(UNI) or 'BTCUSDT' in a.drop:
+        raise SystemExit(f'--drop takes symbols from {UNI}, and BTCUSDT must stay')
     if a.fetch:
         fetch()
+    UNI = [s for s in UNI if s not in a.drop]
     if a.out:
         raise SystemExit(main(ROOT / a.out))

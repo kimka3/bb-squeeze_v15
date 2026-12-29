@@ -194,3 +194,5 @@ git diff a13728f origin/codex/retired-order-audit-20261024 -- src/live/replay.py
 - Lighter 시세 백테스트: `python src/live/lighter_run.py --out results_lighter10_20261229`
   (2025-07-01~, 10종목, 수수료 0, 총한도 4%): +33.0% / MDD -29.1%. 같은 구간 Binance +19.4% / -29.8%.
   진입 95건 공통, Lighter에만 9건, Binance에만 7건. `--fetch`는 `data/lighter/`를 다시 받습니다.
+- 6종목(ADA·LTC·AVAX·LINK 제외, 실거래 미적용) 같은 조건: Lighter +47.2% / MDD -25.2%, Binance +32.6% / -24.5%.
+  산출물 `results_lighter6_20261229`, 명령은 `lighter_run.py --drop ...`.
